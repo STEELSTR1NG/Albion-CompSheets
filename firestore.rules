@@ -1,0 +1,179 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidRole(role) {
+      return role in ['tank', 'healer', 'support', 'melee', 'ranged', 'scout'];
+    }
+
+    function isValidSpells(spells) {
+      return spells == null || (
+        spells is map &&
+        spells.keys().hasOnly(['q', 'w', 'active', 'passive']) &&
+        spells.size() <= 4
+      );
+    }
+
+    function isValidItem(item) {
+      return item == null || (
+        item is map &&
+        item.keys().hasAll(['id', 'name']) &&
+        item.keys().hasOnly(['id', 'name', 'tier', 'isCustom', 'spells']) &&
+        item.id is string && item.id.size() <= 120 &&
+        item.name is string && item.name.size() <= 120 &&
+        (!('tier' in item) || item.tier == null || (item.tier is string && item.tier.size() <= 20)) &&
+        (!('isCustom' in item) || item.isCustom == null || item.isCustom is bool) &&
+        (!('spells' in item) || isValidSpells(item.spells))
+      );
+    }
+
+    function isValidItemsMap(items) {
+      return items is map &&
+        items.size() <= 8 &&
+        items.keys().hasOnly(['mainHand', 'offHand', 'head', 'armor', 'shoes', 'cape', 'food', 'potion']);
+    }
+
+    function isValidPlayer(player) {
+      return player == null || (
+        player is map &&
+        player.keys().hasAll(['ign', 'signedUpAt']) &&
+        player.keys().hasOnly(['ign', 'discord', 'note', 'pinHash', 'claimTokenHash', 'signedUpAt']) &&
+        player.ign is string && player.ign.size() >= 1 && player.ign.size() <= 40 &&
+        player.signedUpAt is string && player.signedUpAt.size() <= 40 &&
+        (!('discord' in player) || player.discord == null || (player.discord is string && player.discord.size() <= 50)) &&
+        (!('note' in player) || player.note == null || (player.note is string && player.note.size() <= 160)) &&
+        (!('pinHash' in player) || player.pinHash == null || (player.pinHash is string && player.pinHash.size() <= 64)) &&
+        (!('claimTokenHash' in player) || player.claimTokenHash == null || (player.claimTokenHash is string && player.claimTokenHash.size() <= 64))
+      );
+    }
+
+    function isValidSheet(data) {
+      return data.keys().hasAll([
+          'title', 'contentType', 'massTimeUtc', 'location',
+          'minIp', 'regearPolicy', 'voiceChannel', 'isLocked',
+          'adminKeyHash', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'title', 'contentType', 'massTimeUtc', 'location',
+          'minIp', 'regearPolicy', 'voiceChannel', 'isLocked',
+          'adminKeyHash', 'createdAt', 'updatedAt'
+        ]) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        data.contentType is string && data.contentType.size() >= 1 && data.contentType.size() <= 60 &&
+        data.massTimeUtc is string && data.massTimeUtc.size() <= 40 &&
+        data.location is string && data.location.size() <= 120 &&
+        data.minIp is string && data.minIp.size() <= 60 &&
+        data.regearPolicy is string && data.regearPolicy.size() <= 240 &&
+        data.voiceChannel is string && data.voiceChannel.size() <= 120 &&
+        data.isLocked is bool &&
+        data.adminKeyHash is string && data.adminKeyHash.size() == 64 &&
+        data.adminKeyHash.matches('^[a-f0-9]{64}$') &&
+        data.createdAt is string && data.createdAt.size() <= 40 &&
+        data.updatedAt is string && data.updatedAt.size() <= 40;
+    }
+
+    function isValidSlot(data) {
+      return data.keys().hasAll([
+          'order', 'partyLabel', 'role', 'buildName',
+          'notes', 'minIp', 'isTwoHanded', 'items', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'order', 'partyLabel', 'role', 'buildName',
+          'notes', 'minIp', 'isTwoHanded', 'items', 'alternatives', 'player', 'updatedAt'
+        ]) &&
+        data.order is number && data.order >= 0 && data.order <= 10000 &&
+        data.partyLabel is string && data.partyLabel.size() >= 1 && data.partyLabel.size() <= 16 &&
+        isValidRole(data.role) &&
+        data.buildName is string && data.buildName.size() >= 1 && data.buildName.size() <= 100 &&
+        data.notes is string && data.notes.size() <= 300 &&
+        data.minIp is string && data.minIp.size() <= 40 &&
+        data.isTwoHanded is bool &&
+        isValidItemsMap(data.items) &&
+        (!('alternatives' in data) || data.alternatives == null || (data.alternatives is map && data.alternatives.size() <= 8)) &&
+        (!('player' in data) || isValidPlayer(data.player)) &&
+        data.updatedAt is string && data.updatedAt.size() <= 40;
+    }
+
+    function isValidTemplate(data) {
+      return data.keys().hasAll([
+          'name', 'contentType', 'description', 'minIp',
+          'regearPolicy', 'location', 'isBuiltIn', 'slots', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'name', 'contentType', 'description', 'minIp',
+          'regearPolicy', 'location', 'isBuiltIn', 'slots', 'createdAt'
+        ]) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+        data.contentType is string && data.contentType.size() <= 60 &&
+        data.description is string && data.description.size() <= 240 &&
+        data.minIp is string && data.minIp.size() <= 60 &&
+        data.regearPolicy is string && data.regearPolicy.size() <= 240 &&
+        data.location is string && data.location.size() <= 120 &&
+        data.isBuiltIn is bool &&
+        data.slots is list && data.slots.size() <= 30 &&
+        data.createdAt is string && data.createdAt.size() <= 40;
+    }
+
+    // Connection test doc
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // Shareable composition sheets (unguessable IDs; no list scraping allowed)
+    match /sheets/{sheetId} {
+      allow get: if isValidId(sheetId);
+      allow list: if false;
+      allow create: if isValidId(sheetId) && isValidSheet(incoming());
+      allow update: if isValidId(sheetId)
+        && isValidSheet(incoming())
+        && incoming().adminKeyHash == existing().adminKeyHash
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'contentType', 'massTimeUtc', 'location',
+          'minIp', 'regearPolicy', 'voiceChannel', 'isLocked', 'updatedAt'
+        ]);
+      allow delete: if false;
+
+      match /slots/{slotId} {
+        allow get: if isValidId(sheetId) && isValidId(slotId);
+        allow list: if isValidId(sheetId);
+        allow create: if isValidId(sheetId)
+          && isValidId(slotId)
+          && isValidSlot(incoming());
+        allow update: if isValidId(sheetId)
+          && isValidId(slotId)
+          && isValidSlot(incoming())
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'order', 'partyLabel', 'role', 'buildName',
+            'notes', 'minIp', 'isTwoHanded', 'items', 'alternatives', 'player', 'updatedAt'
+          ]);
+        allow delete: if isValidId(sheetId) && isValidId(slotId);
+      }
+    }
+
+    // Saved composition templates
+    match /templates/{templateId} {
+      allow get: if isValidId(templateId);
+      allow list: if true;
+      allow create: if isValidId(templateId) && isValidTemplate(incoming());
+      allow update: if false;
+      allow delete: if isValidId(templateId) && existing().isBuiltIn == false;
+    }
+  }
+}

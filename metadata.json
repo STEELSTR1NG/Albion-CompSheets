@@ -1,0 +1,6 @@
+{
+  "name": "Albion CompSheet",
+  "description": "Spreadsheet-style composition builder and real-time signup sheet for mid-scale Albion Online content (10–25 players).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,210 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Outfit", system-ui, sans-serif;
+  --font-sans: "DM Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-canvas: #0f1115;
+  --color-surface: #181b22;
+  --color-surface-hover: #1f232c;
+  --color-surface-elevated: #222630;
+  --color-line: #272c38;
+  --color-line-subtle: #1f232d;
+}
+
+@layer base {
+  html {
+    background-color: #0f1115;
+    color: #e6e8ee;
+    font-family: "DM Sans", system-ui, sans-serif;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: "Outfit", system-ui, sans-serif;
+    text-wrap: balance;
+  }
+
+  input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+    filter: invert(0.8);
+    cursor: pointer;
+  }
+}
+
+/* Custom sleek dark scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #0f1115;
+}
+::-webkit-scrollbar-thumb {
+  background: #2b3140;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #3a4254;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ===========================
+   LIGHT MODE THEME OVERRIDES
+   =========================== */
+html.light {
+  color-scheme: light;
+  background-color: #f3f5f8;
+  color: #0f172a;
+}
+
+html.light input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+  filter: none;
+}
+
+html.light ::-webkit-scrollbar-track {
+  background: #e9edf2;
+}
+html.light ::-webkit-scrollbar-thumb {
+  background: #c1cad6;
+}
+html.light ::-webkit-scrollbar-thumb:hover {
+  background: #9aa7b8;
+}
+
+/* Surfaces */
+html.light .bg-\[\#0f1115\],
+html.light .bg-\[\#0f1115\]\/95 {
+  background-color: #f3f5f8;
+}
+html.light .bg-\[\#181b22\] {
+  background-color: #ffffff;
+}
+html.light .bg-\[\#14171e\],
+html.light .bg-\[\#12151c\],
+html.light .bg-\[\#12151c\]\/80,
+html.light .bg-\[\#12151c\]\/95,
+html.light .bg-\[\#12141a\],
+html.light .bg-\[\#11141a\],
+html.light .bg-\[\#111318\] {
+  background-color: #f8fafc;
+}
+html.light .bg-\[\#1f242f\],
+html.light .bg-\[\#1f2430\],
+html.light .bg-\[\#222733\],
+html.light .bg-\[\#232836\],
+html.light .bg-\[\#242a36\],
+html.light .bg-\[\#282f3e\] {
+  background-color: #e9eef5;
+}
+
+/* Hover surfaces */
+html.light .hover\:bg-\[\#1d212a\]:hover,
+html.light .hover\:bg-\[\#1f2430\]:hover,
+html.light .hover\:bg-\[\#222733\]:hover,
+html.light .hover\:bg-\[\#242a36\]:hover,
+html.light .hover\:bg-\[\#262d3b\]:hover,
+html.light .hover\:bg-\[\#272d3a\]:hover,
+html.light .hover\:bg-\[\#2c3342\]:hover,
+html.light .hover\:bg-\[\#2c3345\]:hover {
+  background-color: #dde4ee;
+}
+
+/* Borders & Dividers */
+html.light .border-\[\#1f232e\],
+html.light .border-\[\#1f2430\],
+html.light .border-\[\#222733\],
+html.light .border-\[\#232836\],
+html.light .border-\[\#252b38\],
+html.light .border-\[\#262b38\],
+html.light .border-\[\#262c3a\],
+html.light .border-\[\#2a3140\],
+html.light .border-\[\#2c3342\],
+html.light .border-\[\#2e3545\],
+html.light .border-\[\#2f3748\],
+html.light .border-\[\#303849\],
+html.light .border-\[\#323a4b\],
+html.light .border-\[\#343c4e\] {
+  border-color: #d6dde8;
+}
+html.light .divide-\[\#222733\] > :not(:first-child) {
+  border-color: #e2e8f0;
+}
+
+/* Typography */
+html.light .text-white:not(.bg-indigo-500):not(.bg-emerald-600):not(.bg-red-600):not(.bg-red-500),
+html.light .text-\[\#e6e8ee\],
+html.light .text-slate-100 {
+  color: #0f172a;
+}
+html.light .text-slate-200 {
+  color: #1e293b;
+}
+html.light .text-slate-300 {
+  color: #334155;
+}
+html.light .text-slate-400 {
+  color: #475569;
+}
+html.light .text-slate-500 {
+  color: #64748b;
+}
+html.light .text-slate-600 {
+  color: #94a3b8;
+}
+html.light .hover\:text-white:hover {
+  color: #0f172a;
+}
+html.light .hover\:text-slate-200:hover {
+  color: #1e293b;
+}
+
+/* Readable accent text shades on light backgrounds */
+html.light .text-amber-300,
+html.light .text-amber-400 {
+  color: #b45309;
+}
+html.light .text-amber-400\/90 {
+  color: #b45309;
+}
+html.light .text-indigo-200 {
+  color: #3730a3;
+}
+html.light .text-emerald-300,
+html.light .text-emerald-400 {
+  color: #047857;
+}
+html.light .text-red-300,
+html.light .text-red-400 {
+  color: #b91c1c;
+}
+html.light .text-sky-300,
+html.light .text-sky-400 {
+  color: #0369a1;
+}
+html.light .text-violet-300,
+html.light .text-purple-300 {
+  color: #6d28d9;
+}
+html.light .text-rose-300 {
+  color: #be123c;
+}
+html.light .text-cyan-300 {
+  color: #0e7490;
+}
+
+/* Keep solid indigo/amber buttons crisp */
+html.light .bg-indigo-500,
+html.light .bg-indigo-500:hover {
+  color: #ffffff;
+}
+html.light .bg-amber-500.text-\[\#0f1115\] {
+  color: #0f1115;
+}
+html.light .hover\:bg-amber-500:hover.hover\:text-\[\#0f1115\] {
+  color: #0f1115;
+}
+

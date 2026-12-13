@@ -1,0 +1,72 @@
+{
+  "entities": {
+    "Sheet": {
+      "title": "Composition Sheet",
+      "description": "A shareable Albion Online mid-scale event composition and signup sheet.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "contentType": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "massTimeUtc": { "type": "string", "maxLength": 40 },
+        "location": { "type": "string", "maxLength": 120 },
+        "minIp": { "type": "string", "maxLength": 60 },
+        "regearPolicy": { "type": "string", "maxLength": 240 },
+        "voiceChannel": { "type": "string", "maxLength": 120 },
+        "isLocked": { "type": "boolean" },
+        "adminKeyHash": { "type": "string", "minLength": 64, "maxLength": 64, "pattern": "^[a-f0-9]{64}$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "contentType", "massTimeUtc", "location", "minIp", "regearPolicy", "voiceChannel", "isLocked", "adminKeyHash", "createdAt", "updatedAt"]
+    },
+    "Slot": {
+      "title": "Roster Slot",
+      "description": "A single role/build row inside a composition sheet.",
+      "type": "object",
+      "properties": {
+        "order": { "type": "number" },
+        "partyLabel": { "type": "string", "minLength": 1, "maxLength": 16 },
+        "role": { "type": "string", "enum": ["tank", "healer", "support", "melee", "ranged", "scout"] },
+        "buildName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "notes": { "type": "string", "maxLength": 300 },
+        "minIp": { "type": "string", "maxLength": 40 },
+        "isTwoHanded": { "type": "boolean" },
+        "items": { "type": "object" },
+        "player": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["order", "partyLabel", "role", "buildName", "notes", "minIp", "isTwoHanded", "items", "updatedAt"]
+    },
+    "Template": {
+      "title": "Composition Template",
+      "description": "Reusable Albion Online composition preset saved by a creator.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "contentType": { "type": "string", "maxLength": 60 },
+        "description": { "type": "string", "maxLength": 240 },
+        "minIp": { "type": "string", "maxLength": 60 },
+        "regearPolicy": { "type": "string", "maxLength": 240 },
+        "location": { "type": "string", "maxLength": 120 },
+        "isBuiltIn": { "type": "boolean" },
+        "slots": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "contentType", "description", "minIp", "regearPolicy", "location", "isBuiltIn", "slots", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/sheets/{sheetId}": {
+      "schema": { "$ref": "Sheet" },
+      "description": "Composition sheets keyed by unguessable sheetId."
+    },
+    "/sheets/{sheetId}/slots/{slotId}": {
+      "schema": { "$ref": "Slot" },
+      "description": "Individual build slots and player signups within a sheet."
+    },
+    "/templates/{templateId}": {
+      "schema": { "$ref": "Template" },
+      "description": "Saved reusable mid-scale composition templates."
+    }
+  }
+}
